@@ -49,3 +49,22 @@ document.addEventListener('DOMContentLoaded', function () {
     actualizar();
   }
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+  var barra = document.querySelector('.lf-navbar');
+  if (barra) {
+    var marcar = function () { barra.classList.toggle('is-scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', marcar, { passive: true });
+    marcar();
+  }
+
+  var boton = document.getElementById('verClave');
+  var clave = document.getElementById('password');
+  if (boton && clave) {
+    boton.addEventListener('click', function () {
+      var oculto = clave.type === 'password';
+      clave.type = oculto ? 'text' : 'password';
+      boton.innerHTML = oculto ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    });
+  }
+});

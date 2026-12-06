@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="lf-main">
+  <header th:replace="~{fragments/layout :: pageHeader('Seguridad', 'Usuarios del sistema', 'Cuentas de acceso por rol. Las contraseñas se guardan con BCrypt; una cuenta desactivada no puede iniciar sesión ni obtener tokens.')}"></header>
+
+  <section class="py-5 section-soft">
+    <div class="container">
+      <div th:replace="~{fragments/layout :: alertas}"></div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="small text-muted mb-0"><strong th:text="${#lists.size(usuarios)}">3</strong> cuentas registradas</p>
+        <a th:href="@{/usuarios/nuevo}" class="btn btn-lf"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
+      </div>
+
+      <div class="table-responsive rounded-3 shadow-sm">
+        <table class="table table-lf table-striped table-hover align-middle mb-0 bg-white">
+          <thead>
+            <tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th class="d-none d-md-table-cell">Perito vinculado</th>
+                <th class="d-none d-lg-table-cell">Creado</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="u : ${usuarios}">
+              <td class="font-mono" th:text="${u.username}">admin</td>
+              <td th:text="${u.nombreCompleto}">Nombre</td>
+              <td><span class="badge" th:classappend="${u.rol.name() == 'ADMIN'} ? 'text-bg-dark' : 'text-bg-info'" th:text="${u.rol.etiqueta}">Rol</span></td>
+              <td class="d-none d-md-table-cell small" th:text="${u.perito != null} ? ${u.perito.nombres} : '—'">—</td>
+              <td class="d-none d-lg-table-cell small" th:text="${#temporals.format(u.creadoEn, 'dd/MM/yyyy')}">01/01/2026</td>
+              <td>
+                <span th:if="${u.activo}" class="badge text-bg-success"><i class="bi bi-check-circle"></i> Activo</span>
+                <span th:unless="${u.activo}" class="badge text-bg-secondary"><i class="bi bi-pause-circle"></i> Inactivo</span>
+              </td>
+              <td class="text-end text-nowrap">
+                <form th:unless="${#authentication.name == u.username}" th:action="@{/usuarios/{id}/estado(id=${u.id})}" method="post" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-accion" th:classappend="${u.activo} ? 'btn-outline-secondary' : 'btn-outline-success'"
+                          th:title="${u.activo} ? 'Desactivar' : 'Activar'">
+                    <i class="bi" th:classappend="${u.activo} ? 'bi-pause-circle' : 'bi-play-circle'"></i>
+                    <span th:text="${u.activo} ? 'Desactivar' : 'Activar'">Desactivar</span>
+                  </button>
+                </form>
+                <span th:if="${#authentication.name == u.username}" class="small text-muted">Su cuenta</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

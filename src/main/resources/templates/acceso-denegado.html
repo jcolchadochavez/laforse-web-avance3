@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="lf-main d-flex align-items-center">
+  <div class="container py-5 text-center">
+    <p class="eyebrow mb-2">Error 403</p>
+    <h1 class="display-5 mb-3">Acceso denegado</h1>
+    <p class="text-muted mb-4">Su rol no tiene permiso para ver esta página o realizar esta operación.</p>
+    <a th:href="@{/casos}" class="btn btn-lf me-2">Ir a mis casos</a>
+    <a th:href="@{/}" class="btn btn-outline-dark">Ir al inicio</a>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

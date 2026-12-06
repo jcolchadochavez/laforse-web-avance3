@@ -3,7 +3,7 @@ package pe.laforse.web.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
-import pe.laforse.web.model.EstadoCaso;
+import pe.laforse.web.entity.EstadoCaso;
 
 import java.time.LocalDate;
 

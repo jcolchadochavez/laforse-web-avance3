@@ -1,4 +1,4 @@
-package pe.laforse.web.model;
+package pe.laforse.web.entity;
 
 public enum Urgencia {
     BAJA("Baja – más de 15 días"),

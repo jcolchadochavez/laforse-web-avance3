@@ -1,11 +1,12 @@
 package pe.laforse.web.service;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.laforse.web.dto.CasoForm;
 import pe.laforse.web.exception.RecursoNoEncontradoException;
 import pe.laforse.web.exception.ReglaNegocioException;
-import pe.laforse.web.model.*;
+import pe.laforse.web.entity.*;
 import pe.laforse.web.repository.CasoRepository;
 
 import java.time.LocalDate;
@@ -34,8 +35,13 @@ public class CasoService {
 
     @Transactional(readOnly = true)
     public List<Caso> listar(EstadoCaso estado, String texto) {
+        return listar(estado, texto, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Caso> listar(EstadoCaso estado, String texto, Long peritoId) {
         String t = (texto == null || texto.isBlank()) ? null : texto.trim();
-        return repo.buscar(estado, t);
+        return repo.buscar(estado, t, peritoId);
     }
 
     @Transactional(readOnly = true)
@@ -49,15 +55,36 @@ public class CasoService {
     }
 
     @Transactional(readOnly = true)
+    public Caso obtenerPara(Long id, Long peritoId) {
+        Caso c = obtener(id);
+        if (peritoId != null && !c.getPerito().getId().equals(peritoId)) {
+            throw new AccessDeniedException("El caso " + c.getExpediente() + " no está asignado a usted");
+        }
+        return c;
+    }
+
+    @Transactional(readOnly = true)
     public Map<EstadoCaso, Long> contarPorEstado() {
+        return contarPorEstado(null);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<EstadoCaso, Long> contarPorEstado(Long peritoId) {
         Map<EstadoCaso, Long> conteo = new EnumMap<>(EstadoCaso.class);
-        for (EstadoCaso e : EstadoCaso.values()) conteo.put(e, repo.countByEstado(e));
+        for (EstadoCaso e : EstadoCaso.values()) {
+            conteo.put(e, peritoId == null ? repo.countByEstado(e) : repo.countByEstadoAndPeritoId(e, peritoId));
+        }
         return conteo;
     }
 
     @Transactional(readOnly = true)
     public long total() {
         return repo.count();
+    }
+
+    @Transactional(readOnly = true)
+    public long total(Long peritoId) {
+        return peritoId == null ? repo.count() : repo.countByPeritoId(peritoId);
     }
 
     /** Sugiere el siguiente número de expediente del año: PJ-AAAA-NNNN. */
@@ -118,7 +145,12 @@ public class CasoService {
     }
 
     public Caso actualizar(Long id, CasoForm form) {
-        Caso caso = obtener(id);
+        return actualizar(id, form, null);
+    }
+
+    public Caso actualizar(Long id, CasoForm form, Long peritoId) {
+        Caso caso = obtenerPara(id, peritoId);
+        if (peritoId != null) form.setPeritoId(peritoId);
         if (caso.isCerrado()) {
             throw new ReglaNegocioException("El caso " + caso.getExpediente()
                 + " tiene el dictamen entregado y ya no se puede modificar.");

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nuevo usuario')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="lf-main">
+  <header th:replace="~{fragments/layout :: pageHeader('Seguridad', 'Registrar usuario', 'El nombre de usuario es único. Las cuentas de rol Perito se vinculan a un perito activo y solo ven sus casos.')}"></header>
+
+  <section class="py-5 section-soft">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-7">
+          <div class="card form-card shadow-sm">
+            <div class="card-body p-4 p-lg-5">
+              <div th:if="${#fields.hasErrors('${usuario.*}')}" class="alert alert-warning small">Revise los campos marcados en rojo.</div>
+              <form th:action="@{/usuarios}" th:object="${usuario}" method="post" novalidate class="row g-3 needs-validation">
+                <div class="col-md-6">
+                  <label for="username" class="form-label fw-semibold req">Usuario</label>
+                  <input type="text" id="username" th:field="*{username}" class="form-control" required pattern="[a-zA-Z0-9._\-]{4,40}" th:errorclass="is-invalid" autocomplete="off">
+                  <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:text="${#fields.errors('username')[0]}"></div>
+                  <div class="invalid-feedback" th:unless="${#fields.hasErrors('username')}">De 4 a 40 caracteres, sin espacios.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="password" class="form-label fw-semibold req">Contraseña</label>
+                  <input type="password" id="password" th:field="*{password}" class="form-control" required minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,64}" th:errorclass="is-invalid" autocomplete="new-password">
+                  <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:text="${#fields.errors('password')[0]}"></div>
+                  <div class="invalid-feedback" th:unless="${#fields.hasErrors('password')}">Mínimo 8 caracteres, con letras y números.</div>
+                </div>
+                <div class="col-12">
+                  <label for="nombreCompleto" class="form-label fw-semibold req">Nombres y apellidos</label>
+                  <input type="text" id="nombreCompleto" th:field="*{nombreCompleto}" class="form-control" required minlength="3" maxlength="80" th:errorclass="is-invalid">
+                  <div class="invalid-feedback" th:if="${#fields.hasErrors('nombreCompleto')}" th:text="${#fields.errors('nombreCompleto')[0]}"></div>
+                  <div class="invalid-feedback" th:unless="${#fields.hasErrors('nombreCompleto')}">Entre 3 y 80 caracteres.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="rol" class="form-label fw-semibold req">Rol</label>
+                  <select id="rol" th:field="*{rol}" class="form-select" required th:errorclass="is-invalid">
+                    <option value="">Seleccione…</option>
+                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r.etiqueta}">Rol</option>
+                  </select>
+                  <div class="invalid-feedback" th:if="${#fields.hasErrors('rol')}" th:text="${#fields.errors('rol')[0]}"></div>
+                  <div class="invalid-feedback" th:unless="${#fields.hasErrors('rol')}">Seleccione el rol.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="peritoId" class="form-label fw-semibold">Perito vinculado</label>
+                  <select id="peritoId" th:field="*{peritoId}" class="form-select" th:errorclass="is-invalid">
+                    <option value="">— Solo para rol Perito —</option>
+                    <option th:each="p : ${peritos}" th:value="${p.id}" th:text="${p.nombres}">Perito</option>
+                  </select>
+                  <div class="invalid-feedback" th:if="${#fields.hasErrors('peritoId')}" th:text="${#fields.errors('peritoId')[0]}"></div>
+                </div>
+                <div class="col-12 d-flex gap-2 justify-content-end pt-2">
+                  <a th:href="@{/usuarios}" class="btn btn-outline-secondary">Cancelar</a>
+                  <button type="submit" class="btn btn-lf px-4"><i class="bi bi-save"></i> Registrar usuario</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

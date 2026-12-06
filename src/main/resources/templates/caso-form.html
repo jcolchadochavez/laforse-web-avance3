@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head((${casoId == null} ? 'Nuevo caso' : 'Editar caso'))}"></head>
 <body class="d-flex flex-column min-vh-100">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
@@ -58,6 +58,7 @@
                   </select>
                   <div class="invalid-feedback" th:if="${#fields.hasErrors('peritoId')}" th:text="${#fields.errors('peritoId')[0]}"></div>
                   <div class="invalid-feedback" th:unless="${#fields.hasErrors('peritoId')}">Seleccione el perito.</div>
+                  <div class="form-text" sec:authorize="hasRole('PERITO')">Como perito no puede reasignar el caso: se mantiene a su nombre.</div>
                 </div>
 
                 <div class="col-md-6">

@@ -7,9 +7,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.laforse.web.exception.ReglaNegocioException;
-import pe.laforse.web.model.ContactoForm;
-import pe.laforse.web.model.Solicitud;
-import pe.laforse.web.model.Urgencia;
+import pe.laforse.web.dto.ContactoForm;
+import pe.laforse.web.entity.Solicitud;
+import pe.laforse.web.entity.Urgencia;
 import pe.laforse.web.service.ServicioService;
 import pe.laforse.web.service.SolicitudService;
 

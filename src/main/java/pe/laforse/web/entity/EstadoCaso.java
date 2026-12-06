@@ -1,4 +1,4 @@
-package pe.laforse.web.model;
+package pe.laforse.web.entity;
 
 /** Estado de un expediente pericial, con el color e ícono que usa la vista. */
 public enum EstadoCaso {

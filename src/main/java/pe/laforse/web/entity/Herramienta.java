@@ -1,4 +1,4 @@
-package pe.laforse.web.model;
+package pe.laforse.web.entity;
 
 /** Herramienta forense mostrada en la vista informativa (contenido estático, no se guarda en BD). */
 public class Herramienta {

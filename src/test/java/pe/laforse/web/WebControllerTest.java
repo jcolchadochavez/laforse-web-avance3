@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import pe.laforse.web.repository.SolicitudRepository;
@@ -11,6 +12,7 @@ import pe.laforse.web.repository.SolicitudRepository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -18,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Pruebas de las páginas públicas y del formulario de contacto (ahora guarda en BD). */
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(username = "admin", roles = "ADMIN")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class WebControllerTest {
 
@@ -49,7 +52,7 @@ class WebControllerTest {
 
     @Test
     void formularioInvalidoMuestraErrores() throws Exception {
-        mvc.perform(post("/contacto").param("nombre", "").param("correo", "no-es-correo"))
+        mvc.perform(post("/contacto").with(csrf()).param("nombre", "").param("correo", "no-es-correo"))
             .andExpect(status().isOk())
             .andExpect(view().name("contacto"))
             .andExpect(model().attributeHasFieldErrors("contacto", "nombre", "correo", "servicioId", "urgencia", "mensaje", "acepta"));
@@ -58,7 +61,7 @@ class WebControllerTest {
     @Test
     void formularioValidoGuardaEnBaseDeDatos() throws Exception {
         long antes = solicitudes.count();
-        mvc.perform(post("/contacto")
+        mvc.perform(post("/contacto").with(csrf())
                 .param("nombre", "Ana Torres")
                 .param("correo", "ana@empresa.com")
                 .param("telefono", "987654321")

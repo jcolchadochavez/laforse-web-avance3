@@ -1,7 +1,7 @@
 package pe.laforse.web.service;
 
 import org.springframework.stereotype.Service;
-import pe.laforse.web.model.Herramienta;
+import pe.laforse.web.entity.Herramienta;
 
 import java.util.List;
 import java.util.Map;

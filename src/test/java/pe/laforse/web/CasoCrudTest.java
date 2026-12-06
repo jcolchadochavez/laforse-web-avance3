@@ -4,17 +4,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
-import pe.laforse.web.model.Caso;
-import pe.laforse.web.model.EstadoCaso;
-import pe.laforse.web.model.Perito;
+import pe.laforse.web.entity.Caso;
+import pe.laforse.web.entity.EstadoCaso;
+import pe.laforse.web.entity.Perito;
 import pe.laforse.web.repository.CasoRepository;
 import pe.laforse.web.repository.PeritoRepository;
 
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -22,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** CRUD de casos y peritos contra la base de datos, incluidas las reglas de negocio. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(username = "admin", roles = "ADMIN")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class CasoCrudTest {
 
@@ -39,7 +42,7 @@ class CasoCrudTest {
 
     @Test
     void registraCasoValido() throws Exception {
-        mvc.perform(post("/casos")
+        mvc.perform(post("/casos").with(csrf())
                 .param("expediente", "PJ-2026-0500").param("tipo", "Análisis de laptop corporativa")
                 .param("fechaInicio", LocalDate.now().toString()).param("estado", "PROGRAMADO")
                 .param("peritoId", idPerito().toString()).param("servicioId", "2"))
@@ -60,7 +63,7 @@ class CasoCrudTest {
 
     @Test
     void rechazaDatosInvalidos() throws Exception {
-        mvc.perform(post("/casos")
+        mvc.perform(post("/casos").with(csrf())
                 .param("expediente", "123").param("tipo", "abc")
                 .param("fechaInicio", LocalDate.now().plusDays(5).toString()))
             .andExpect(status().isOk())
@@ -70,7 +73,7 @@ class CasoCrudTest {
 
     @Test
     void rechazaExpedienteDuplicado() throws Exception {
-        mvc.perform(post("/casos")
+        mvc.perform(post("/casos").with(csrf())
                 .param("expediente", "PJ-2026-0142").param("tipo", "Caso duplicado de prueba")
                 .param("fechaInicio", "2026-09-01").param("estado", "PROGRAMADO")
                 .param("peritoId", idPerito().toString()).param("servicioId", "1"))
@@ -81,7 +84,7 @@ class CasoCrudTest {
     @Test
     void actualizaCaso() throws Exception {
         Caso c = casoPorExpediente("PJ-2026-0180");
-        mvc.perform(post("/casos/" + c.getId())
+        mvc.perform(post("/casos/" + c.getId()).with(csrf())
                 .param("expediente", "PJ-2026-0180").param("tipo", "Análisis de mensajería (WhatsApp y Telegram)")
                 .param("fechaInicio", "2026-08-28").param("estado", "EN_ANALISIS")
                 .param("peritoId", c.getPerito().getId().toString()).param("servicioId", "5"))
@@ -96,7 +99,7 @@ class CasoCrudTest {
         Caso c = casoPorExpediente("PJ-2026-0142"); // Dictamen entregado
         mvc.perform(get("/casos/" + c.getId() + "/editar"))
             .andExpect(redirectedUrl("/casos")).andExpect(flash().attributeExists("error"));
-        mvc.perform(post("/casos/" + c.getId() + "/eliminar"))
+        mvc.perform(post("/casos/" + c.getId() + "/eliminar").with(csrf()))
             .andExpect(redirectedUrl("/casos")).andExpect(flash().attributeExists("error"));
         assertThat(casos.existsById(c.getId())).isTrue();
     }
@@ -104,7 +107,7 @@ class CasoCrudTest {
     @Test
     void eliminaCasoAbierto() throws Exception {
         Caso c = casoPorExpediente("PJ-2026-0197");
-        mvc.perform(post("/casos/" + c.getId() + "/eliminar"))
+        mvc.perform(post("/casos/" + c.getId() + "/eliminar").with(csrf()))
             .andExpect(redirectedUrl("/casos")).andExpect(flash().attributeExists("exito"));
         assertThat(casos.existsById(c.getId())).isFalse();
     }
@@ -117,25 +120,25 @@ class CasoCrudTest {
     @Test
     void noEliminaPeritoConCasos() throws Exception {
         Long id = idPerito();
-        mvc.perform(post("/peritos/" + id + "/eliminar"))
+        mvc.perform(post("/peritos/" + id + "/eliminar").with(csrf()))
             .andExpect(redirectedUrl("/peritos")).andExpect(flash().attributeExists("error"));
         assertThat(peritos.existsById(id)).isTrue();
     }
 
     @Test
     void registraYEliminaPeritoSinCasos() throws Exception {
-        mvc.perform(post("/peritos")
+        mvc.perform(post("/peritos").with(csrf())
                 .param("nombres", "Lucía Paredes Rojas").param("especialidad", "Auditoría forense")
                 .param("correo", "LParedes@laforse-hg.com").param("telefono", "912345678").param("activo", "true"))
             .andExpect(redirectedUrl("/peritos"));
         Perito p = peritos.findAll().stream().filter(x -> x.getCorreo().equals("lparedes@laforse-hg.com")).findFirst().orElseThrow();
-        mvc.perform(post("/peritos/" + p.getId() + "/eliminar")).andExpect(flash().attributeExists("exito"));
+        mvc.perform(post("/peritos/" + p.getId() + "/eliminar").with(csrf())).andExpect(flash().attributeExists("exito"));
         assertThat(peritos.existsById(p.getId())).isFalse();
     }
 
     @Test
     void rechazaCorreoDePeritoDuplicado() throws Exception {
-        mvc.perform(post("/peritos")
+        mvc.perform(post("/peritos").with(csrf())
                 .param("nombres", "Otro Perito").param("especialidad", "Forense móvil")
                 .param("correo", "mtorres@laforse-hg.com"))
             .andExpect(status().isOk())

@@ -1,4 +1,4 @@
-package pe.laforse.web.model;
+package pe.laforse.web.entity;
 
 public enum EstadoSolicitud {
     PENDIENTE("Pendiente", "warning", "bi-inbox"),

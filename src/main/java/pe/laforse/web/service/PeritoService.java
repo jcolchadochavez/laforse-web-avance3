@@ -4,7 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.laforse.web.exception.RecursoNoEncontradoException;
 import pe.laforse.web.exception.ReglaNegocioException;
-import pe.laforse.web.model.Perito;
+import pe.laforse.web.entity.Perito;
 import pe.laforse.web.repository.CasoRepository;
 import pe.laforse.web.repository.PeritoRepository;
 

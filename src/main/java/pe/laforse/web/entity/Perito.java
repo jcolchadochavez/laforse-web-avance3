@@ -1,4 +1,4 @@
-package pe.laforse.web.model;
+package pe.laforse.web.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;

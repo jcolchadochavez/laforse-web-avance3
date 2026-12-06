@@ -1,6 +1,7 @@
-package pe.laforse.web.model;
+package pe.laforse.web.dto;
 
 import jakarta.validation.constraints.*;
+import pe.laforse.web.entity.Urgencia;
 
 public class ContactoForm {
 

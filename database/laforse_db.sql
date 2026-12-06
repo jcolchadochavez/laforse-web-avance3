@@ -1,6 +1,6 @@
 -- LAFORSE-HG - Sistema de gestión de solicitudes y casos periciales
 -- Script de creación de la base de datos (MySQL 8)
--- Curso: Marcos de Desarrollo Web - Avance 3
+-- Curso: Marcos de Desarrollo Web - Proyecto final
 -- Uso: ejecutar en MySQL Workbench antes del primer arranque.
 --      (Si no se ejecuta, Hibernate crea las tablas con ddl-auto=update
 --       y DataSeeder carga los mismos datos iniciales.)
@@ -79,6 +79,24 @@ CREATE TABLE caso (
   CONSTRAINT fk_caso_solicitud FOREIGN KEY (solicitud_id) REFERENCES solicitud (id)
 ) ENGINE = InnoDB;
 
+-- ---------------------------------------------------------------------
+-- Usuarios del sistema
+-- ---------------------------------------------------------------------
+CREATE TABLE usuario (
+  id              BIGINT      NOT NULL AUTO_INCREMENT,
+  username        VARCHAR(40) NOT NULL,
+  password        VARCHAR(72) NOT NULL,
+  nombre_completo VARCHAR(80) NOT NULL,
+  rol             ENUM('ADMIN','PERITO') NOT NULL,
+  activo          BIT(1)      NOT NULL DEFAULT b'1',
+  perito_id       BIGINT      NULL,
+  creado_en       DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  CONSTRAINT pk_usuario PRIMARY KEY (id),
+  CONSTRAINT uk_usuario_username UNIQUE (username),
+  CONSTRAINT fk_usuario_perito FOREIGN KEY (perito_id) REFERENCES perito (id),
+  CONSTRAINT ck_usuario_perito CHECK (rol = 'ADMIN' OR perito_id IS NOT NULL)
+) ENGINE = InnoDB;
+
 CREATE INDEX ix_caso_estado ON caso (estado);
 CREATE INDEX ix_solicitud_estado ON solicitud (estado);
 
@@ -132,6 +150,12 @@ INSERT INTO caso (expediente, tipo, fecha_inicio, estado, perito_id, servicio_id
 ('PJ-2026-0191', 'Peritaje de video de cámara de seguridad', '2026-09-12', 'EN_ANALISIS',        1, 2),
 ('PJ-2026-0197', 'Fuga de información en área comercial',    '2026-09-21', 'PROGRAMADO',         2, 6);
 
+INSERT INTO usuario (username, password, nombre_completo, rol, perito_id) VALUES
+('admin',    '$2a$10$F67lq6yJSmvBPDcHQuDIcuozK4U0lcMwaTufyqegtKepICdkIGjBq', 'Administrador LAFORSE', 'ADMIN',  NULL),
+('jramirez', '$2a$10$TvC8yoBmVgrLM2lC6e.CZ.taUjsnvnct0fwtxluBHIubnq4aanGFi', 'Jorge Ramírez Salas',   'PERITO', 1),
+('mtorres',  '$2a$10$TvC8yoBmVgrLM2lC6e.CZ.taUjsnvnct0fwtxluBHIubnq4aanGFi', 'María Torres Quispe',   'PERITO', 2),
+('aquispe',  '$2a$10$TvC8yoBmVgrLM2lC6e.CZ.taUjsnvnct0fwtxluBHIubnq4aanGFi', 'Andrés Quispe Huamán',  'PERITO', 3);
+
 
 -- Consultas para las evidencias del informe
 
@@ -141,3 +165,5 @@ INSERT INTO caso (expediente, tipo, fecha_inicio, estado, perito_id, servicio_id
 --   FROM caso c JOIN perito p ON p.id = c.perito_id JOIN servicio s ON s.id = c.servicio_id
 --  ORDER BY c.fecha_inicio DESC;
 -- SELECT codigo, nombre, urgencia, estado FROM solicitud ORDER BY fecha DESC;
+-- SELECT u.username, u.rol, LEFT(u.password, 7) AS algoritmo, p.nombres AS perito
+--   FROM usuario u LEFT JOIN perito p ON p.id = u.perito_id;

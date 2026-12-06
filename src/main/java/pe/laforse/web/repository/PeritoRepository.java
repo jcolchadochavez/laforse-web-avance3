@@ -1,7 +1,7 @@
 package pe.laforse.web.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import pe.laforse.web.model.Perito;
+import pe.laforse.web.entity.Perito;
 
 import java.util.List;
 

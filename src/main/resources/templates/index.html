@@ -16,7 +16,7 @@
             forense equipado con las soluciones que usan los departamentos de investigación alrededor del mundo.</p>
           <div class="d-flex flex-wrap gap-3 mb-5">
             <a th:href="@{/servicios}" class="btn btn-lf btn-lg px-4">Ver servicios</a>
-            <a th:href="@{/contacto}" class="btn btn-outline-light btn-lg px-4">Hablar con un perito</a>
+            <a th:href="@{/contacto}" class="lf-link align-self-center">Hablar con un perito <i class="bi bi-arrow-right"></i></a>
           </div>
           <div class="row text-start g-3">
             <div class="col-4 hero-stat"><strong>+180</strong><small>Casos periciales</small></div>
@@ -28,6 +28,7 @@
           <img th:src="@{/img/hero-circuit.svg}" class="img-fluid hero-img w-100" alt="Ilustración de una placa de circuito con trazas iluminadas">
         </div>
       </div>
+      <span class="hero-wordmark" aria-hidden="true">LAFORSE-HG</span>
     </div>
   </header>
 
@@ -48,7 +49,7 @@
               <p class="card-text text-muted" th:text="${s.resumen}">Resumen</p>
             </div>
             <div class="card-footer bg-transparent border-0">
-              <a th:href="@{/servicios/{id}(id=${s.id})}" class="link-underline link-underline-opacity-0 fw-semibold">Ver detalle <i class="bi bi-arrow-right"></i></a>
+              <a th:href="@{/servicios/{id}(id=${s.id})}" class="lf-link">Ver detalle <i class="bi bi-arrow-right"></i></a>
             </div>
           </div>
         </div>
@@ -60,7 +61,7 @@
   </section>
 
   <!-- Proceso de trabajo -->
-  <section class="py-5">
+  <section class="py-5 section-gunmetal">
     <div class="container py-lg-4">
       <div class="text-center mb-5">
         <p class="eyebrow mb-2">Metodología</p>
@@ -131,7 +132,7 @@
   <!-- Llamado a la acción -->
   <section class="py-5">
     <div class="container">
-      <div class="row align-items-center g-4 p-4 p-lg-5 rounded-4 hero">
+      <div class="row align-items-center g-4 p-4 p-lg-5 mx-0 lf-band-dark">
         <div class="col-lg-8">
           <h3 class="mb-2">¿Necesita preservar evidencia digital hoy?</h3>
           <p class="mb-0 text-white-50">Tenemos <span th:text="${totalCasos}">8</span> expedientes activos este trimestre y un perito de guardia 24/7.</p>

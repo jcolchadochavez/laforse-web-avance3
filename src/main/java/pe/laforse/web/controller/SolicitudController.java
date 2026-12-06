@@ -5,7 +5,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.laforse.web.exception.ReglaNegocioException;
-import pe.laforse.web.model.EstadoSolicitud;
+import pe.laforse.web.entity.EstadoSolicitud;
 import pe.laforse.web.service.SolicitudService;
 
 /** Bandeja interna de solicitudes recibidas desde el formulario de contacto. */

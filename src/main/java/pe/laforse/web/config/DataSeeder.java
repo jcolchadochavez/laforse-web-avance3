@@ -1,12 +1,14 @@
 package pe.laforse.web.config;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import pe.laforse.web.model.*;
+import pe.laforse.web.entity.*;
 import pe.laforse.web.repository.CasoRepository;
 import pe.laforse.web.repository.PeritoRepository;
 import pe.laforse.web.repository.ServicioRepository;
+import pe.laforse.web.repository.UsuarioRepository;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -21,11 +23,16 @@ public class DataSeeder implements CommandLineRunner {
     private final ServicioRepository servicios;
     private final PeritoRepository peritos;
     private final CasoRepository casos;
+    private final UsuarioRepository usuarios;
+    private final PasswordEncoder encoder;
 
-    public DataSeeder(ServicioRepository servicios, PeritoRepository peritos, CasoRepository casos) {
+    public DataSeeder(ServicioRepository servicios, PeritoRepository peritos, CasoRepository casos,
+                      UsuarioRepository usuarios, PasswordEncoder encoder) {
         this.servicios = servicios;
         this.peritos = peritos;
         this.casos = casos;
+        this.usuarios = usuarios;
+        this.encoder = encoder;
     }
 
     @Override
@@ -92,6 +99,19 @@ public class DataSeeder implements CommandLineRunner {
                 caso("PJ-2026-0191", "Peritaje de video de cámara de seguridad", LocalDate.of(2026, 9, 12), jorge, s.get(1), EstadoCaso.EN_ANALISIS),
                 caso("PJ-2026-0197", "Fuga de información en área comercial", LocalDate.of(2026, 9, 21), maria, s.get(5), EstadoCaso.PROGRAMADO)
             ));
+        }
+        crearUsuarios();
+    }
+
+    private void crearUsuarios() {
+        if (usuarios.count() > 0) return;
+        usuarios.save(new Usuario("admin", encoder.encode("Admin2026"), "Administrador LAFORSE", Rol.ADMIN));
+        for (Perito p : peritos.findAllByOrderByNombresAsc()) {
+            String username = p.getCorreo().substring(0, p.getCorreo().indexOf('@'));
+            if (usuarios.existsByUsernameIgnoreCase(username)) continue;
+            Usuario u = new Usuario(username, encoder.encode("Perito2026"), p.getNombres(), Rol.PERITO);
+            u.setPerito(p);
+            usuarios.save(u);
         }
     }
 

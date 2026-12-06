@@ -1,6 +1,6 @@
 package pe.laforse.web.dto;
 
-import pe.laforse.web.model.Caso;
+import pe.laforse.web.entity.Caso;
 
 import java.time.LocalDate;
 

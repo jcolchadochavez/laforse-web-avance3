@@ -3,7 +3,7 @@ package pe.laforse.web.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.laforse.web.exception.RecursoNoEncontradoException;
-import pe.laforse.web.model.Servicio;
+import pe.laforse.web.entity.Servicio;
 import pe.laforse.web.repository.ServicioRepository;
 
 import java.util.List;

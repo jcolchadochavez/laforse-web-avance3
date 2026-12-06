@@ -4,10 +4,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.laforse.web.exception.RecursoNoEncontradoException;
 import pe.laforse.web.exception.ReglaNegocioException;
-import pe.laforse.web.model.ContactoForm;
-import pe.laforse.web.model.EstadoSolicitud;
-import pe.laforse.web.model.Servicio;
-import pe.laforse.web.model.Solicitud;
+import pe.laforse.web.dto.ContactoForm;
+import pe.laforse.web.entity.EstadoSolicitud;
+import pe.laforse.web.entity.Servicio;
+import pe.laforse.web.entity.Solicitud;
 import pe.laforse.web.repository.CasoRepository;
 import pe.laforse.web.repository.SolicitudRepository;
 

@@ -7,7 +7,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import pe.laforse.web.exception.ReglaNegocioException;
-import pe.laforse.web.model.Perito;
+import pe.laforse.web.entity.Perito;
 import pe.laforse.web.service.PeritoService;
 
 /** CRUD de peritos. */

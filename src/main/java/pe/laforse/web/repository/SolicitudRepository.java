@@ -1,8 +1,8 @@
 package pe.laforse.web.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import pe.laforse.web.model.EstadoSolicitud;
-import pe.laforse.web.model.Solicitud;
+import pe.laforse.web.entity.EstadoSolicitud;
+import pe.laforse.web.entity.Solicitud;
 
 import java.util.List;
 

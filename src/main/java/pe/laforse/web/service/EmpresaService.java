@@ -1,7 +1,7 @@
 package pe.laforse.web.service;
 
 import org.springframework.stereotype.Service;
-import pe.laforse.web.model.Empresa;
+import pe.laforse.web.entity.Empresa;
 
 import java.util.LinkedHashMap;
 import java.util.List;
